@@ -1,0 +1,40 @@
+### Verificar comunicación con el microservicio de productos
+GET http://localhost:8082/api/inventario/1
+Accept: application/json
+X-API-KEY: inventario-secret-key
+
+###
+
+### Actualizar inventario (esto forzará una llamada al microservicio de productos)
+PATCH http://localhost:8082/api/inventario/1
+Content-Type: application/json
+Accept: application/json
+X-API-KEY: inventario-secret-key
+
+{
+  "data": {
+    "type": "inventario",
+    "id": "1",
+    "attributes": {
+      "quantity": 25
+    }
+  }
+}
+
+###
+
+### Realizar una compra (esto también forzará una llamada al microservicio de productos)
+POST http://localhost:8082/api/inventario/compras
+Content-Type: application/json
+Accept: application/json
+X-API-KEY: inventario-secret-key
+
+{
+  "data": {
+    "type": "compra",
+    "attributes": {
+      "productId": 1,
+      "quantity": 3
+    }
+  }
+}

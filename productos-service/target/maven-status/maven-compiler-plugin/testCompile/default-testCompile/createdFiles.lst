@@ -1,0 +1,3 @@
+com\microstock\producto\service\ProductoServiceImplTest.class
+com\microstock\producto\controller\ProductoControllerTest.class
+com\microstock\producto\repository\ProductoRepositoryTest.class

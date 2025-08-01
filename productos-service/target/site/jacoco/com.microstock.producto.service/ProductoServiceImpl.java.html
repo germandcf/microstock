@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ProductoServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">productos-service</a> &gt; <a href="index.source.html" class="el_package">com.microstock.producto.service</a> &gt; <span class="el_source">ProductoServiceImpl.java</span></div><h1>ProductoServiceImpl.java</h1><pre class="source lang-java linenums">package com.microstock.producto.service;
+
+import com.microstock.producto.dto.ProductoRequest;
+import com.microstock.producto.dto.ProductoResponse;
+import com.microstock.producto.exception.ResourceNotFoundException;
+import com.microstock.producto.model.Producto;
+import com.microstock.producto.repository.ProductoRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+<span class="fc" id="L15">@RequiredArgsConstructor</span>
+public class ProductoServiceImpl implements IProductoService {
+
+    private final ProductoRepository productoRepository;
+
+    @Override
+    public List&lt;ProductoResponse&gt; obtenerTodosLosProductos() {
+<span class="fc" id="L22">        return productoRepository.findAll().stream()</span>
+<span class="fc" id="L23">                .map(this::convertirAResponse)</span>
+<span class="fc" id="L24">                .collect(Collectors.toList());</span>
+    }
+
+    @Override
+    public ProductoResponse obtenerProductoPorId(Long id) {
+<span class="fc" id="L29">        Producto producto = productoRepository.findById(id)</span>
+<span class="fc" id="L30">                .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Producto no encontrado con ID: &quot; + id));</span>
+<span class="fc" id="L31">        return convertirAResponse(producto);</span>
+    }
+
+    @Override
+    public ProductoResponse crearProducto(ProductoRequest request) {
+<span class="fc" id="L36">        Producto producto = Producto.builder()</span>
+<span class="fc" id="L37">                .nombre(request.getNombre())</span>
+<span class="fc" id="L38">                .precio(request.getPrecio())</span>
+<span class="fc" id="L39">                .descripcion(request.getDescripcion())</span>
+<span class="fc" id="L40">                .build();</span>
+        
+<span class="fc" id="L42">        Producto productoGuardado = productoRepository.save(producto);</span>
+<span class="fc" id="L43">        return convertirAResponse(productoGuardado);</span>
+    }
+
+    private ProductoResponse convertirAResponse(Producto producto) {
+<span class="fc" id="L47">        return ProductoResponse.builder()</span>
+<span class="fc" id="L48">                .id(producto.getId())</span>
+<span class="fc" id="L49">                .nombre(producto.getNombre())</span>
+<span class="fc" id="L50">                .precio(producto.getPrecio())</span>
+<span class="fc" id="L51">                .descripcion(producto.getDescripcion())</span>
+<span class="fc" id="L52">                .build();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.8.202204050719</span></div></body></html>

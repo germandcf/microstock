@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MicroserviceClientImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">productos-service</a> &gt; <a href="index.source.html" class="el_package">com.microstock.producto.service</a> &gt; <span class="el_source">MicroserviceClientImpl.java</span></div><h1>MicroserviceClientImpl.java</h1><pre class="source lang-java linenums">package com.microstock.producto.service;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.web.reactive.function.client.WebClient;
+import reactor.core.publisher.Mono;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.web.reactive.function.client.ClientResponse;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
+
+@Service
+public class MicroserviceClientImpl implements IMicroserviceClient {
+
+    private final WebClient webClient;
+<span class="nc" id="L16">    private static final Logger logger = LoggerFactory.getLogger(MicroserviceClientImpl.class);</span>
+
+    @Autowired
+<span class="nc" id="L19">    public MicroserviceClientImpl(WebClient webClient) {</span>
+<span class="nc" id="L20">        this.webClient = webClient;</span>
+<span class="nc" id="L21">    }</span>
+
+    // Ejemplo de método para obtener datos del otro microservicio
+    public Mono&lt;String&gt; obtenerDatos() {
+        // Usamos un ID de producto de ejemplo para probar el endpoint
+<span class="nc" id="L26">        Long productId = 1L;</span>
+        // Cambiamos el endpoint para que coincida con la estructura esperada por el microservicio de inventario
+<span class="nc" id="L28">        String endpoint = &quot;/api/v1/inventario/producto/&quot; + productId;</span>
+<span class="nc" id="L29">        String fullUrl = &quot;http://localhost:8082&quot; + endpoint;</span>
+<span class="nc" id="L30">        logger.info(&quot;Intentando obtener datos del inventario del producto con ID {} en: {}&quot;, productId, fullUrl);</span>
+
+<span class="nc" id="L32">        return webClient.get()</span>
+<span class="nc" id="L33">                .uri(uriBuilder -&gt; {</span>
+<span class="nc" id="L34">                    logger.info(&quot;Construyendo URI con endpoint: {}&quot;, endpoint);</span>
+<span class="nc" id="L35">                    return uriBuilder.path(endpoint).build();</span>
+                })
+<span class="nc" id="L37">                .exchangeToMono(response -&gt; {</span>
+<span class="nc" id="L38">                    logger.info(&quot;Recibida respuesta con código de estado: {}&quot;, response.statusCode());</span>
+<span class="nc" id="L39">                    return handleResponse(response);</span>
+                })
+<span class="nc" id="L41">                .doOnError(error -&gt; logger.error(&quot;Error en la comunicación con el microservicio de inventario: {}&quot;, error.getMessage()));</span>
+    }
+
+    // Método para simular una compra
+    public Mono&lt;String&gt; realizarCompra(Long productId, Integer cantidad) {
+        // Cambiamos el endpoint para que coincida con la estructura esperada por el microservicio de inventario
+<span class="nc" id="L47">        String endpoint = &quot;/api/v1/inventario/compras&quot;;</span>
+<span class="nc" id="L48">        String fullUrl = &quot;http://localhost:8082&quot; + endpoint;</span>
+<span class="nc" id="L49">        logger.info(&quot;Intentando realizar compra del producto con ID {}, cantidad {} en: {}&quot;, productId, cantidad, fullUrl);</span>
+
+        // Crear el cuerpo de la petición
+<span class="nc" id="L52">        String requestBody = String.format(&quot;{\&quot;quantity\&quot;: %d}&quot;, cantidad);</span>
+
+<span class="nc" id="L54">        return webClient.post()</span>
+<span class="nc" id="L55">                .uri(endpoint)</span>
+<span class="nc" id="L56">                .header(&quot;Content-Type&quot;, &quot;application/json&quot;)</span>
+<span class="nc" id="L57">                .bodyValue(requestBody)</span>
+<span class="nc" id="L58">                .exchangeToMono(this::handleResponse)</span>
+<span class="nc" id="L59">                .doOnError(error -&gt; logger.error(&quot;Error al realizar la compra: {}&quot;, error.getMessage()));</span>
+    }
+
+    private Mono&lt;String&gt; handleResponse(ClientResponse response) {
+<span class="nc" id="L63">        logger.info(&quot;Recibida respuesta del microservicio externo con código de estado: {}&quot;, response.statusCode());</span>
+
+        // Log de las cabeceras para depuración
+<span class="nc" id="L66">        response.headers().asHttpHeaders().forEach((name, values) -&gt;</span>
+<span class="nc" id="L67">            logger.debug(&quot;Cabecera {}: {}&quot;, name, values));</span>
+
+<span class="nc bnc" id="L69" title="All 2 branches missed.">        if (response.statusCode().is2xxSuccessful()) {</span>
+<span class="nc" id="L70">            logger.info(&quot;Respuesta exitosa del microservicio externo&quot;);</span>
+<span class="nc" id="L71">            return response.bodyToMono(String.class);</span>
+        } else {
+<span class="nc" id="L73">            logger.warn(&quot;Respuesta no exitosa del microservicio externo. Código: {}&quot;, response.statusCode());</span>
+
+            // Intentar obtener el cuerpo de la respuesta para más detalles
+<span class="nc" id="L76">            return response.bodyToMono(String.class)</span>
+<span class="nc" id="L77">                    .defaultIfEmpty(&quot;Error: &quot; + response.statusCode() + &quot; - No se recibió cuerpo en la respuesta&quot;);</span>
+        }
+    }
+
+    // Ejemplo de método para enviar datos al otro microservicio
+    public Mono&lt;String&gt; enviarDatos(Object datos) {
+<span class="nc" id="L83">        return webClient.post()</span>
+<span class="nc" id="L84">                .uri(&quot;/&quot;)  // Endpoint raíz por defecto</span>
+<span class="nc" id="L85">                .bodyValue(datos)</span>
+<span class="nc" id="L86">                .retrieve()</span>
+<span class="nc" id="L87">                .bodyToMono(String.class);</span>
+    }
+
+    // Puedes agregar más métodos según los endpoints que necesites consumir
+    // del microservicio en http://localhost:8082/swagger-ui/index.html
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.8.202204050719</span></div></body></html>

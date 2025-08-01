@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.microstock.producto.service.ProductoServiceImplTest
+-------------------------------------------------------------------------------
+Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.321 s - in com.microstock.producto.service.ProductoServiceImplTest

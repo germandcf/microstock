@@ -1,0 +1,40 @@
+### Consultar inventario de un producto existente
+GET http://localhost:8082/api/inventario/1
+Accept: application/json
+X-API-KEY: inventario-secret-key
+
+###
+
+### Actualizar inventario de un producto existente
+PATCH http://localhost:8082/api/inventario/1
+Content-Type: application/json
+Accept: application/json
+X-API-KEY: inventario-secret-key
+
+{
+  "data": {
+    "type": "inventario",
+    "id": "1",
+    "attributes": {
+      "quantity": 20
+    }
+  }
+}
+
+###
+
+### Realizar una compra
+POST http://localhost:8082/api/inventario/compras
+Content-Type: application/json
+Accept: application/json
+X-API-KEY: inventario-secret-key
+
+{
+  "data": {
+    "type": "compra",
+    "attributes": {
+      "productId": 1,
+      "quantity": 2
+    }
+  }
+}

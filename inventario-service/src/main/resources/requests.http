@@ -1,0 +1,37 @@
+### Obtener todos los productos
+GET http://localhost:8082/api/v1/inventory/products
+X-API-KEY: test-api-key
+
+### Obtener un producto por ID
+GET http://localhost:8082/api/v1/inventory/products/1
+X-API-KEY: test-api-key
+
+### Actualizar inventario
+PUT http://localhost:8082/api/v1/inventory/1/stock
+X-API-KEY: test-api-key
+Content-Type: application/json
+
+{
+  "cantidad": 5,
+  "tipoOperacion": "INCREMENTO"
+}
+
+### Realizar una compra
+POST http://localhost:8082/api/v1/inventory/purchase
+X-API-KEY: test-api-key
+Content-Type: application/json
+
+{
+  "productoId": 2,
+  "cantidad": 1,
+  "clienteId": "CLI-001",
+  "direccionEnvio": "Calle Falsa 123, Ciudad"
+}
+
+### Obtener historial de inventario para un producto
+GET http://localhost:8082/api/v1/inventory/1/history
+X-API-KEY: test-api-key
+
+### Obtener métricas de inventario
+GET http://localhost:8082/actuator/metrics/inventory.stock
+X-API-KEY: test-api-key
